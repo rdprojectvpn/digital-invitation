@@ -1,1 +1,66 @@
-# digital-invitation
+# InviteStudio — Digital Invitation Generator
+
+Starter project tahap 1: katalog 20 template undangan digital dan preview interaktif.
+
+## Jalankan di komputer
+
+1. Install Node.js versi LTS.
+2. Ekstrak folder proyek.
+3. Buka terminal pada folder `digital-invitation`.
+4. Jalankan:
+
+```bash
+npm install
+npm run dev
+```
+
+5. Buka alamat lokal yang ditampilkan Vite.
+
+## Build produksi
+
+```bash
+npm run build
+npm run preview
+```
+
+## Fitur yang sudah tersedia
+
+- Katalog 20 template dengan pencarian dan filter kategori.
+- Halaman preview untuk setiap template (`/preview/1` sampai `/preview/20`).
+- 20 komponen template terpisah.
+- Tema warna dan komposisi visual berbeda per tema.
+- Cover undangan yang dapat dibuka.
+- Nama penerima dapat diisi dari query URL, contoh `?to=Bapak%20Budi`.
+- Kontrol musik demo (indikator UI; file audio belum dihubungkan).
+- Form RSVP demo dengan validasi browser dan feedback lokal.
+- Tombol Google Maps dan bagikan undangan.
+- Layout responsif untuk ponsel dan desktop.
+
+## Catatan tahap pertama
+
+RSVP belum disimpan ke server. Musik belum memutar audio karena file musik belum disediakan. Foto pada galeri masih placeholder visual. Integrasi Supabase, editor data, upload foto, dan publikasi URL unik masuk tahap berikutnya.
+
+## Struktur template
+
+Setiap `TemplateXX.jsx` adalah entry komponen tersendiri. `InvitationRenderer.jsx` memilih komponen sesuai ID, sementara `InvitationDesign.jsx` menyediakan struktur dan interaksi bersama. Token desain dan komposisi tema diatur di `templates.css`.
+
+
+## Tahap 2 — Premium UI Upgrade
+
+- 20 art direction berbeda berdasarkan ID template, bukan hanya penggantian warna.
+- Hero artwork khusus per tema dengan ornamen CSS dan komposisi berbeda.
+- Section tambahan: countdown, agenda, timeline, dan penyelenggara sesuai kategori.
+- Countdown berjalan otomatis menuju 24 Januari 2027.
+- RSVP demo dan tombol berbagi tetap tersedia.
+- HashRouter digunakan agar navigasi preview lebih kompatibel dengan GitHub Pages.
+- Workflow GitHub Actions tersedia di `.github/workflows/deploy.yml`.
+
+### Deploy ke GitHub Pages
+
+1. Buat repository GitHub dan unggah seluruh isi folder proyek.
+2. Pastikan branch utama bernama `main`.
+3. Buka Settings → Pages.
+4. Pada Build and deployment, pilih GitHub Actions.
+5. Push perubahan ke `main`; workflow akan membangun dan menerbitkan folder `dist`.
+
+Catatan: build lokal perlu diverifikasi setelah dependency berhasil diunduh. Instalasi dependency pada sesi pembuatan ini mengalami timeout jaringan.
