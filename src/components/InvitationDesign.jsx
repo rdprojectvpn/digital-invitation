@@ -60,7 +60,7 @@ function HeroArtwork({ id }) {
   </div>
 }
 
-export default function InvitationDesign({ templateId }) {
+export default function InvitationDesign({ templateId, data = {} }) {
   const item = templates[templateId - 1]
   const [opened, setOpened] = useState(false)
   const [sent, setSent] = useState(false)
@@ -71,9 +71,15 @@ export default function InvitationDesign({ templateId }) {
   const [showGallery, setShowGallery] = useState(false)
   const [copied, setCopied] = useState(false)
   const isWedding = [1,2,3,4,5,12,16,17].includes(templateId)
-  const title = isWedding ? sample.couple : ([7,10,11].includes(templateId) ? sample.child : item.name)
+  const title = data.title || (isWedding ? sample.couple : ([7,10,11].includes(templateId) ? sample.child : item.name))
+  const eventDate = data.date || sample.date
+  const eventTime = data.time || sample.time
+  const eventPlace = data.place || sample.place
+  const eventAddress = data.address || sample.address
+  const eventSubtitle = data.subtitle || item.tagline
+  const guestName = data.guestName || guest
   const [eyebrow, tagline] = eventCopy[templateId] || ['You are invited', item.tagline]
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sample.address)}`
+  const mapUrl = data.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventAddress)}`
   const share = async () => {
     const url = window.location.href
     if (navigator.share) {
@@ -87,9 +93,9 @@ export default function InvitationDesign({ templateId }) {
   }
   const layoutClass = `invite invite-${item.slug} layout-${templateId}`
   const info = <div className="event-details">
-    <div><CalendarDays/><span><b>{sample.date}</b><small>Tanggal acara</small></span></div>
-    <div><Clock3/><span><b>{sample.time}</b><small>Waktu acara</small></span></div>
-    <div><MapPin/><span><b>{sample.place}</b><small>{sample.address}</small></span></div>
+    <div><CalendarDays/><span><b>{eventDate}</b><small>Tanggal acara</small></span></div>
+    <div><Clock3/><span><b>{eventTime}</b><small>Waktu acara</small></span></div>
+    <div><MapPin/><span><b>{eventPlace}</b><small>{eventAddress}</small></span></div>
   </div>
   const rsvp = <form className="rsvp-form" onSubmit={e => { e.preventDefault(); setSent(true) }}>
     <label>Nama Anda<input value={guest} onChange={e => setGuest(e.target.value)} required/></label>
@@ -107,11 +113,11 @@ export default function InvitationDesign({ templateId }) {
   const intro = <section className="invite-section intro-section"><span className="section-label">{templateId >= 11 && templateId <= 13 ? 'بِسْمِ اللَّهِ' : 'A note from us'}</span><h2>{templateId===14||templateId===15||templateId===20 ? 'Be part of the experience' : templateId===9 ? 'A milestone worth celebrating' : 'Dengan penuh kebahagiaan'}</h2><p>{templateId===14||templateId===15||templateId===20 ? 'Kami mengundang Anda untuk bergabung dalam sebuah acara penuh ide, inspirasi, koneksi, dan pengalaman baru.' : 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen istimewa ini.'}</p></section>
   const agenda = <section className="invite-section agenda-section"><span className="section-label">The schedule</span><h2>{templateId===13 ? 'Rangkaian Iftar' : 'Agenda Acara'}</h2><div className="agenda-list"><p><b>09.00</b> Registrasi & welcome session</p><p><b>10.00</b> Opening ceremony</p><p><b>11.00</b> Main session & activities</p><p><b>13.00</b> Networking & closing</p></div></section>
   const timeline = <section className="invite-section timeline-section"><span className="section-label">The journey</span><h2>Perjalanan & Kenangan</h2><div className="timeline"><p><b>2018</b> Awal perjalanan</p><p><b>2022</b> Momen berharga</p><p><b>2027</b> Babak baru dimulai</p></div></section>
-  return <main className={layoutClass}>
-    {!opened && <div className="cover-screen"><div className="cover-inner"><span className="cover-brand">INVITESTUDIO · DIGITAL INVITATION</span><div className="cover-flower">{templateId===13?'☾':templateId===15?'✧':'✳'}</div><p>Kepada Yth.</p><h2>{guest || 'Tamu Undangan'}</h2><span className="cover-line"/><p>{eyebrow}</p><h1>{title}</h1><button className="invite-button" onClick={() => setOpened(true)}>Buka Undangan <ArrowDown size={15}/></button><small>Mohon maaf apabila ada kesalahan penulisan nama</small></div></div>}
+  return <main className={layoutClass} style={{'--paper': data.paperColor || undefined, '--ink': data.inkColor || undefined, '--accent': data.accentColor || undefined}}>
+    {!opened && <div className="cover-screen"><div className="cover-inner"><span className="cover-brand">INVITESTUDIO · DIGITAL INVITATION</span><div className="cover-flower">{templateId===13?'☾':templateId===15?'✧':'✳'}</div><p>Kepada Yth.</p><h2>{guestName || 'Tamu Undangan'}</h2><span className="cover-line"/><p>{eyebrow}</p><h1>{title}</h1><button className="invite-button" onClick={() => setOpened(true)}>Buka Undangan <ArrowDown size={15}/></button><small>Mohon maaf apabila ada kesalahan penulisan nama</small></div></div>}
     <div className="invite-toolbar"><span>{item.name} <small>Preview template</small></span><span className="toolbar-note"><Music2 size={14}/> Musik dapat ditambahkan di editor</span></div>
     <header className="invite-hero">
-      <div className="invite-hero-content"><span className="invite-eyebrow">{item.category} · {eyebrow}</span><div className="hero-symbol">{[3,11,12,13].includes(templateId)?'۞':[6,7,10].includes(templateId)?'✦':'✳'}</div><h1>{title}</h1><p>{tagline}</p><div className="hero-date">{sample.date}</div></div>
+      <div className="invite-hero-content"><span className="invite-eyebrow">{item.category} · {eyebrow}</span><div className="hero-symbol">{[3,11,12,13].includes(templateId)?'۞':[6,7,10].includes(templateId)?'✦':'✳'}</div><h1>{title}</h1><p>{eventSubtitle}</p><div className="hero-date">{eventDate}</div></div>
       <HeroArtwork id={templateId}/>
       <a href="#invite-details" className="scroll-cue"><ArrowDown size={17}/></a>
     </header>
