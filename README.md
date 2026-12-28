@@ -64,3 +64,13 @@ Setiap `TemplateXX.jsx` adalah entry komponen tersendiri. `InvitationRenderer.js
 5. Push perubahan ke `main`; workflow akan membangun dan menerbitkan folder `dist`.
 
 Catatan: build lokal perlu diverifikasi setelah dependency berhasil diunduh. Instalasi dependency pada sesi pembuatan ini mengalami timeout jaringan.
+
+## Stage 3 — Visual Invitation Editor
+
+- Open a template preview and select **Edit undangan**.
+- Edit event title, guest name, subtitle, date, time, venue, address, and Google Maps URL.
+- Change background, text, and accent colors with live preview.
+- Select a local image (maximum 2 MB) for a temporary preview.
+- Save text and color settings as a browser-local draft using `localStorage`.
+
+**Current limitation:** drafts are saved only in the current browser/device. Uploaded photos are preview-only and are not persisted. Public invitation links, cross-device sync, RSVP storage, gallery hosting, and music upload/playback require a backend/storage service and are not included in this stage. GitHub Pages hosts the static application only.
