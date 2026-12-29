@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Search, Sparkles, ArrowRight, WandSparkles, Play, UserRound } from 'lucide-react'
 import { templates } from '../data/templates'
+import ThemeGallery from '../components/ThemeGallery'
 import TemplateCard from '../components/TemplateCard'
 import { Link } from 'react-router-dom'
 import { getUser } from '../lib/auth'
@@ -16,6 +17,7 @@ export default function Home() {
       <div className="template-grid">{filtered.map(item=><TemplateCard key={item.id} item={item}/>)}</div>
       {filtered.length===0&&<p className="empty-state">Template tidak ditemukan. Coba kata kunci lain.</p>}
     </section>
+    <ThemeGallery/>
     <section className="bottom-cta"><WandSparkles size={22}/><div><h3>Your moment, your story.</h3><p>Preview gratis. Daftar atau login untuk mulai personalisasi, menyimpan, dan menerbitkan undangan.</p></div><Link to={getUser()?"/dashboard":"/auth"} className="cta-get-started">Get Started <ArrowRight size={15}/></Link></section>
     <footer className="site-footer">© 2026 InviteStudio · Digital Invitation Generator</footer>
   </main>

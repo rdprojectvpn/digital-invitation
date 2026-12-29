@@ -13,3 +13,30 @@
 .draft-item{display:flex;flex-direction:column;gap:6px}.draft-delete{align-self:flex-start;background:none;border:0;color:#a33;cursor:pointer}
 .public-invite{max-width:480px;margin:0 auto;height:100dvh;overflow:auto;position:relative}
 :focus-visible{outline:2px solid #a88d5e;outline-offset:2px}
+
+.invite.invite-themed{position:relative;background:var(--paper);color:var(--ink)}
+.invite-themed .invite-hero,.invite-themed .cover-screen,.invite-themed .invite-section{background:var(--paper);color:var(--ink)}
+.invite-themed .invite-hero{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--accent) 28%,var(--paper)),var(--paper) 70%)}
+.invite-themed .hero-artwork{background:var(--paper)}
+.invite-themed .rsvp-form :is(input,select,textarea){background:var(--paper);color:var(--ink)}
+.ornaments{position:sticky;top:0;height:0;z-index:25;pointer-events:none;color:var(--accent)}
+.ornaments span{position:absolute;margin-top:0;transform-origin:top center;opacity:.55;translate:0 0}
+.ornaments svg{width:100%;display:block}
+.ornaments span{margin-bottom:0}
+.anim-fall span{animation:fall linear infinite;top:0!important}.anim-rise span{animation:rise linear infinite;top:0!important}
+.anim-sway span{animation:sway ease-in-out infinite alternate}.anim-twinkle span{animation:twinkle ease-in-out infinite alternate}
+@keyframes fall{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(90vh) rotate(360deg)}}
+@keyframes rise{from{transform:translateY(90vh)}to{transform:translateY(-30px) rotate(-180deg)}}
+@keyframes sway{from{transform:translateX(-14px) rotate(-25deg)}to{transform:translateX(14px) rotate(25deg)}}
+@keyframes twinkle{from{transform:scale(.4);opacity:.15}to{transform:scale(1.2);opacity:.8}}
+.gates{position:sticky;top:0;height:0;z-index:40;pointer-events:none}.gates i{position:absolute;top:0;width:50%;height:100vh;background:var(--accent);animation:gate 1.4s ease-in-out forwards}
+.gates i:first-child{left:0;--to:-101%}.gates i:last-child{right:0;--to:101%}
+@keyframes gate{15%{transform:none}to{transform:translateX(var(--to));visibility:hidden}}
+.frame-1 .hero-artwork,.frame-1 .couple-frame{border-radius:50%}.frame-2 .hero-artwork,.frame-2 .couple-frame{border-radius:6px;border:6px double var(--accent)}
+.frame-3 .hero-artwork,.frame-3 .couple-frame{border-radius:40% 8px}.frame-4 .hero-artwork,.frame-4 .couple-frame{clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%)}
+.variant-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:20px}
+.variant{display:block;padding:14px 10px;border-radius:14px;border:1px solid var(--accent);text-align:center;text-decoration:none;overflow:hidden}
+.variant-motif{display:block;width:28px;margin:0 auto;color:var(--accent);animation:sway 4s ease-in-out infinite alternate}.variant-motif svg{width:100%}
+.variant-art{width:90px;height:110px;margin:8px auto;overflow:hidden;border:1px solid var(--accent);border-radius:99px 99px 8px 8px}
+.variant.frame-1 .variant-art{border-radius:50%;height:90px}.variant.frame-2 .variant-art{border:4px double var(--accent);border-radius:4px}.variant.frame-3 .variant-art{border-radius:40% 8px}
+@media(prefers-reduced-motion:reduce){.ornaments,.gates{display:none}.variant-motif{animation:none}}

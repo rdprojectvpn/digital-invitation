@@ -1,3 +1,4 @@
+import InvitationDesign from './InvitationDesign'
 import Template01 from '../templates/Template01'
 import Template02 from '../templates/Template02'
 import Template03 from '../templates/Template03'
@@ -20,6 +21,6 @@ import Template19 from '../templates/Template19'
 import Template20 from '../templates/Template20'
 const components = [Template01,Template02,Template03,Template04,Template05,Template06,Template07,Template08,Template09,Template10,Template11,Template12,Template13,Template14,Template15,Template16,Template17,Template18,Template19,Template20]
 export default function InvitationRenderer({ id, ...props }) {
-  const Component = components[Number(id)-1] || Template01
-  return <Component {...props} />
+  const Component = components[Number(id)-1] 
+  return Component ? <Component {...props} /> : <InvitationDesign templateId={Number(id)} {...props} />
 }

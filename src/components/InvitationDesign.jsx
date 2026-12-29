@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapPin, CalendarDays, Clock3, Heart, Music2, Pause, CalendarPlus, Share2, Check, ArrowDown, Send, Sparkles, Gift, Ticket, Users, Camera, MoonStar, GraduationCap, Home, Mic2 } from 'lucide-react'
-import Portrait, { heroKind, weddingIds } from './Portrait'
+import Portrait, { heroKind } from './Portrait'
+import { sb } from '../lib/supabase'
 import { safeUrl } from '../lib/share'
-import { templates } from '../data/templates'
+import Ornaments from './Ornaments'
+import { getTemplate, isWeddingId } from '../data/themes'
 
 const sample = {
   couple: 'Alexandra & Michael', child: 'A little sunshine',
@@ -52,17 +54,18 @@ function Countdown({ dateTime }) {
   </div>
 }
 
-function HeroArtwork({ id, photo }) {
+function HeroArtwork({ id, photo, head }) {
   return <div className={`hero-artwork artwork-${id}`} aria-hidden="true">
     <div className="art-shape shape-a"/><div className="art-shape shape-b"/><div className="art-shape shape-c"/>
-    <Portrait kind={heroKind(id)} src={photo} alt="Foto utama"/>
-    <span className="art-caption art-caption-top">{String(id).padStart(2,'0')} / INVITESTUDIO</span>
+    <Portrait kind={heroKind(id)} src={photo} alt="Foto utama" head={head}/>
+    <span className="art-caption art-caption-top">INVITESTUDIO</span>
     <span className="art-caption art-caption-bottom">A MOMENT TO REMEMBER</span>
   </div>
 }
 
-export default function InvitationDesign({ templateId, data = {}, previewMode = false }) {
-  const item = templates[templateId - 1]
+export default function InvitationDesign({ templateId, data = {}, previewMode = false, invitationId }) {
+  const item = getTemplate(templateId) || getTemplate(1)
+  const head = item.theme?.head
   const [opened, setOpened] = useState(false)
   const [sent, setSent] = useState(false)
   const routeQuery = window.location.hash.includes('?') ? window.location.hash.split('?')[1] : window.location.search.slice(1)
@@ -73,9 +76,10 @@ export default function InvitationDesign({ templateId, data = {}, previewMode = 
   const [copied, setCopied] = useState('')
   const [playing, setPlaying] = useState(false)
   const audio = useRef(null)
+  useEffect(() => { if (invitationId) sb.rpc('get_wishes', { p_id: invitationId }).then(r => r.data && setWishes(r.data)) }, [invitationId])
   const wishKey = `invitestudio-rsvp-${templateId}`
-  const [wishes, setWishes] = useState(() => { try { return JSON.parse(localStorage.getItem(wishKey)) || [] } catch { return [] } })
-  const isWedding = weddingIds.includes(templateId)
+  const [wishes, setWishes] = useState(() => { if (invitationId) return []; try { return JSON.parse(localStorage.getItem(wishKey)) || [] } catch { return [] } })
+  const isWedding = isWeddingId(templateId)
   const bride = data.brideName || 'Alexandra', groom = data.groomName || 'Michael'
   const title = data.title || (isWedding ? `${bride} & ${groom}` : ([7,10,11].includes(templateId) ? sample.child : item.name))
   const eventDate = data.date || sample.date
@@ -100,24 +104,24 @@ export default function InvitationDesign({ templateId, data = {}, previewMode = 
       window.setTimeout(() => setCopied(''), 2200)
     }
   }
-  const layoutClass = `invite invite-${item.slug} layout-${templateId}${previewMode ? ' preview-embed' : ''}`
+  const layoutClass = `invite invite-${item.slug} layout-${templateId}${item.theme ? ` frame-${item.frame}` : ''}${previewMode ? ' preview-embed' : ''}`
   const info = <div className="event-details">
     <div><CalendarDays/><span><b>{eventDate}</b><small>Tanggal acara</small></span></div>
     <div><Clock3/><span><b>{eventTime}</b><small>Waktu acara</small></span></div>
     <div><MapPin/><span><b>{eventPlace}</b><small>{eventAddress}</small></span></div>
   </div>
-  const rsvp = <form className="rsvp-form" onSubmit={e => { e.preventDefault(); const next=[{name:guest,attendance,message},...wishes].slice(0,30); setWishes(next); try { localStorage.setItem(wishKey, JSON.stringify(next)) } catch {} setSent(true); setMessage('') }}>
+  const rsvp = <form className="rsvp-form" onSubmit={async e => { e.preventDefault(); if (invitationId) { const {error} = await sb.from('rsvps').insert({invitation_id:invitationId,name:guest,attendance,message}); if (error) return alert('Gagal mengirim, coba lagi.') } const next=[{name:guest,attendance,message},...wishes].slice(0,30); setWishes(next); if (!invitationId) try { localStorage.setItem(wishKey, JSON.stringify(next)) } catch {} setSent(true); setMessage('') }}>
     <label>Nama Anda<input value={guest} onChange={e => setGuest(e.target.value)} required/></label>
     <label>Konfirmasi kehadiran<select value={attendance} onChange={e => setAttendance(e.target.value)}><option>Hadir</option><option>Belum bisa hadir</option></select></label>
     <label>Ucapan<textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Tuliskan doa atau ucapan..." rows="3"/></label>
     <button className="invite-button" type="submit"><Send size={15}/> Kirim konfirmasi</button>
-    {sent && <p className="success"><Check size={15}/> Terima kasih, konfirmasi tersimpan di perangkat ini.</p>}
-    <small className="form-note">RSVP dan ucapan belum dikirim ke server.</small>
+    {sent && <p className="success"><Check size={15}/> Terima kasih, konfirmasi {invitationId ? 'sudah terkirim' : 'tersimpan di perangkat ini'}.</p>}
+    {!invitationId && <small className="form-note">Pratinjau: ucapan tidak dikirim.</small>}
   </form>
   const shots = data.gallery?.length ? data.gallery : [data.photoData, '', '']
-  const gallery = <div className="photo-grid">{shots.map((src,i) => <div className="photo" key={i}><Portrait src={src} kind={i===0?heroKind(templateId):i===1&&isWedding?'bride':heroKind(templateId)==='pair'?'groom':heroKind(templateId)} alt={`Galeri ${i+1}`}/></div>)}</div>
+  const gallery = <div className="photo-grid">{shots.map((src,i) => <div className="photo" key={i}><Portrait src={src} kind={i===0?heroKind(templateId):i===1&&isWedding?'bride':heroKind(templateId)==='pair'?'groom':heroKind(templateId)} alt={`Galeri ${i+1}`} head={head}/></div>)}</div>
   const people = isWedding && <section className="invite-section couple-section"><h2>Kedua Mempelai</h2><div className="couple">
-    {[['bride',bride,data.bridePhoto,data.brideParents||'Putri dari Bapak Hendra & Ibu Maya'],['groom',groom,data.groomPhoto,data.groomParents||'Putra dari Bapak Robert & Ibu Sinta']].map(([kind,name,src,parents]) => <figure key={kind}><div className="couple-frame"><Portrait kind={kind} src={src} alt={name}/></div><figcaption><h3>{name}</h3><p>{parents}</p></figcaption></figure>)}
+    {[['bride',bride,data.bridePhoto,data.brideParents||'Putri dari Bapak Hendra & Ibu Maya'],['groom',groom,data.groomPhoto,data.groomParents||'Putra dari Bapak Robert & Ibu Sinta']].map(([kind,name,src,parents]) => <figure key={kind}><div className="couple-frame"><Portrait kind={kind} src={src} alt={name} head={head}/></div><figcaption><h3>{name}</h3><p>{parents}</p></figcaption></figure>)}
   </div></section>
   const gift = data.bankAccount && <section className="invite-section gift-section"><h2>Amplop Digital</h2><p>{data.bankName} a.n. {data.bankOwner}</p><strong className="account">{data.bankAccount}</strong><button className="invite-button" onClick={async()=>{try{await navigator.clipboard.writeText(data.bankAccount);setCopied('bank')}catch{}}}>{copied==='bank'?'Nomor disalin':'Salin nomor rekening'}</button></section>
   const start = new Date(eventDateTime), stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g,'')
@@ -126,13 +130,15 @@ export default function InvitationDesign({ templateId, data = {}, previewMode = 
   const intro = <section className="invite-section intro-section"><span className="section-label">{templateId >= 11 && templateId <= 13 ? 'بِسْمِ اللَّهِ' : 'A note from us'}</span><h2>{templateId===14||templateId===15||templateId===20 ? 'Be part of the experience' : templateId===9 ? 'A milestone worth celebrating' : 'Dengan penuh kebahagiaan'}</h2><p>{templateId===14||templateId===15||templateId===20 ? 'Kami mengundang Anda untuk bergabung dalam sebuah acara penuh ide, inspirasi, koneksi, dan pengalaman baru.' : 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen istimewa ini.'}</p></section>
   const agenda = <section className="invite-section agenda-section"><span className="section-label">The schedule</span><h2>{templateId===13 ? 'Rangkaian Iftar' : 'Agenda Acara'}</h2><div className="agenda-list"><p><b>09.00</b> Registrasi & welcome session</p><p><b>10.00</b> Opening ceremony</p><p><b>11.00</b> Main session & activities</p><p><b>13.00</b> Networking & closing</p></div></section>
   const timeline = <section className="invite-section timeline-section"><span className="section-label">The journey</span><h2>Perjalanan & Kenangan</h2><div className="timeline"><p><b>2018</b> Awal perjalanan</p><p><b>2022</b> Momen berharga</p><p><b>2027</b> Babak baru dimulai</p></div></section>
-  return <main className={layoutClass} style={{'--paper': data.paperColor || undefined, '--ink': data.inkColor || undefined, '--accent': data.accentColor || undefined}}>
+  return <main className={layoutClass} style={{'--paper': data.paperColor || item.colors?.paper, '--ink': data.inkColor || item.colors?.ink, '--accent': data.accentColor || item.colors?.accent, '--muted': item.colors?.muted}}>
+    {item.theme && <Ornaments item={item}/>}
+    {opened && item.theme && <div className="gates" aria-hidden="true"><i/><i/></div>}
     {!opened && <div className="cover-screen"><div className="cover-inner"><span className="cover-brand">INVITESTUDIO · DIGITAL INVITATION</span><div className="cover-flower">{templateId===13?'☾':templateId===15?'✧':'✳'}</div><p>Kepada Yth.</p><h2>{guestName || 'Tamu Undangan'}</h2><span className="cover-line"/><p>{eyebrow}</p><h1>{title}</h1><button className="invite-button" onClick={() => { setOpened(true); audio.current?.play().catch(()=>{}) }}>Buka Undangan <ArrowDown size={15}/></button><small>Mohon maaf apabila ada kesalahan penulisan nama</small></div></div>}
     <div className="invite-toolbar"><span>{item.name}</span></div>
     {safeUrl(data.musicUrl) && <><audio ref={audio} loop src={data.musicUrl} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>{opened && <button className="music-fab" onClick={toggleMusic} aria-label={playing?'Jeda musik':'Putar musik'}>{playing?<Pause size={18}/>:<Music2 size={18}/>}</button>}</>}
     <header className="invite-hero">
       <div className="invite-hero-content"><span className="invite-eyebrow">{item.category} · {eyebrow}</span><div className="hero-symbol">{[3,11,12,13].includes(templateId)?'۞':[6,7,10].includes(templateId)?'✦':'✳'}</div><h1>{title}</h1><p>{eventSubtitle}</p><div className="hero-date">{eventDate}</div></div>
-      <HeroArtwork id={templateId} photo={data.photoData}/>
+      <HeroArtwork id={templateId} photo={data.photoData} head={head}/>
       <a href="#invite-details" className="scroll-cue"><ArrowDown size={17}/></a>
     </header>
     <div id="invite-details">
