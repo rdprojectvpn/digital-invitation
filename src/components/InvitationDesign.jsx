@@ -31,8 +31,8 @@ const eventCopy = {
   20: ['One community. One moment.','Good people. Great energy. One gathering.']
 }
 
-function Countdown() {
-  const target = useMemo(() => new Date('2027-01-24T10:00:00+07:00').getTime(), [])
+function Countdown({ dateTime }) {
+  const target = useMemo(() => new Date(dateTime || '2027-01-24T10:00:00+07:00').getTime(), [dateTime])
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
@@ -60,7 +60,7 @@ function HeroArtwork({ id }) {
   </div>
 }
 
-export default function InvitationDesign({ templateId, data = {} }) {
+export default function InvitationDesign({ templateId, data = {}, previewMode = false }) {
   const item = templates[templateId - 1]
   const [opened, setOpened] = useState(false)
   const [sent, setSent] = useState(false)
@@ -73,6 +73,9 @@ export default function InvitationDesign({ templateId, data = {} }) {
   const isWedding = [1,2,3,4,5,12,16,17].includes(templateId)
   const title = data.title || (isWedding ? sample.couple : ([7,10,11].includes(templateId) ? sample.child : item.name))
   const eventDate = data.date || sample.date
+  const eventDateTime = data.dateTime || '2027-01-24T10:00:00+07:00'
+  const hostName = data.hostName || ([14,15,20].includes(templateId) ? 'InviteStudio Event Team' : 'Keluarga besar')
+  const hostNote = data.hostNote || 'Dengan hormat mengundang kehadiran Anda'
   const eventTime = data.time || sample.time
   const eventPlace = data.place || sample.place
   const eventAddress = data.address || sample.address
@@ -91,7 +94,7 @@ export default function InvitationDesign({ templateId, data = {} }) {
       window.setTimeout(() => setCopied(false), 2200)
     }
   }
-  const layoutClass = `invite invite-${item.slug} layout-${templateId}`
+  const layoutClass = `invite invite-${item.slug} layout-${templateId}${previewMode ? ' preview-embed' : ''}`
   const info = <div className="event-details">
     <div><CalendarDays/><span><b>{eventDate}</b><small>Tanggal acara</small></span></div>
     <div><Clock3/><span><b>{eventTime}</b><small>Waktu acara</small></span></div>
@@ -106,7 +109,7 @@ export default function InvitationDesign({ templateId, data = {} }) {
     <small className="form-note">Demo UI: RSVP belum dikirim ke server.</small>
   </form>
   const gallery = <div className="photo-grid">
-    <div className="photo photo-one"><Camera/><span>Moments</span></div>
+    <div className="photo photo-one">{data.photoData ? <img src={data.photoData} alt="Foto acara"/> : <><Camera/><span>Moments</span></>}</div>
     <div className="photo photo-two"><span>Together</span></div>
     <div className="photo photo-three"><span>Forever</span></div>
   </div>
@@ -115,7 +118,7 @@ export default function InvitationDesign({ templateId, data = {} }) {
   const timeline = <section className="invite-section timeline-section"><span className="section-label">The journey</span><h2>Perjalanan & Kenangan</h2><div className="timeline"><p><b>2018</b> Awal perjalanan</p><p><b>2022</b> Momen berharga</p><p><b>2027</b> Babak baru dimulai</p></div></section>
   return <main className={layoutClass} style={{'--paper': data.paperColor || undefined, '--ink': data.inkColor || undefined, '--accent': data.accentColor || undefined}}>
     {!opened && <div className="cover-screen"><div className="cover-inner"><span className="cover-brand">INVITESTUDIO · DIGITAL INVITATION</span><div className="cover-flower">{templateId===13?'☾':templateId===15?'✧':'✳'}</div><p>Kepada Yth.</p><h2>{guestName || 'Tamu Undangan'}</h2><span className="cover-line"/><p>{eyebrow}</p><h1>{title}</h1><button className="invite-button" onClick={() => setOpened(true)}>Buka Undangan <ArrowDown size={15}/></button><small>Mohon maaf apabila ada kesalahan penulisan nama</small></div></div>}
-    <div className="invite-toolbar"><span>{item.name} <small>Preview template</small></span><span className="toolbar-note"><Music2 size={14}/> Musik dapat ditambahkan di editor</span></div>
+    <div className="invite-toolbar"><span>{item.name} <small>Preview template</small></span>{data.musicUrl ? <audio className="invite-audio" controls src={data.musicUrl}/> : <span className="toolbar-note"><Music2 size={14}/> Musik belum ditambahkan</span>}</div>
     <header className="invite-hero">
       <div className="invite-hero-content"><span className="invite-eyebrow">{item.category} · {eyebrow}</span><div className="hero-symbol">{[3,11,12,13].includes(templateId)?'۞':[6,7,10].includes(templateId)?'✦':'✳'}</div><h1>{title}</h1><p>{eventSubtitle}</p><div className="hero-date">{eventDate}</div></div>
       <HeroArtwork id={templateId}/>
@@ -123,12 +126,12 @@ export default function InvitationDesign({ templateId, data = {} }) {
     </header>
     <div id="invite-details">
       {intro}
-      <section className="invite-section countdown-section"><span className="section-label">Save the date</span><h2>Menuju Hari Istimewa</h2><Countdown/></section>
-      {[14,15,20,13,6,7].includes(templateId) && agenda}
+      <section className="invite-section countdown-section"><span className="section-label">Save the date</span><h2>Menuju Hari Istimewa</h2><Countdown dateTime={eventDateTime}/></section>
+      {[14,15,20,13,6,7].includes(templateId) && <section className="invite-section agenda-section"><span className="section-label">The schedule</span><h2>{templateId===13 ? 'Rangkaian Iftar' : 'Agenda Acara'}</h2><div className="agenda-list">{(data.agenda || ['09.00|Registrasi & welcome session','10.00|Opening ceremony','11.00|Main session & activities','13.00|Networking & closing']).map((entry,i)=>{const [time,activity]=String(entry).split('|');return <p key={i}><b>{time}</b> {activity}</p>})}</div></section>}
       {[9,17,19,1,16].includes(templateId) && timeline}
       <section className="invite-section details-section"><span className="section-label">The details</span><h2>Waktu & Tempat</h2>{info}<a className="text-link" href={mapUrl} target="_blank" rel="noreferrer"><MapPin size={15}/> Buka lokasi di Google Maps</a></section>
-      {[3,9,11,12,14,15,19,20].includes(templateId) && <section className="invite-section host-section"><span className="section-label">With gratitude</span><h2>{templateId===14||templateId===15||templateId===20?'Meet the community':'Keluarga & Penyelenggara'}</h2><div className="host-card"><Users/><div><b>{templateId===14||templateId===15||templateId===20?'InviteStudio Event Team':'Keluarga besar'}</b><small>Dengan hormat mengundang kehadiran Anda</small></div></div></section>}
-      <section className="invite-section gallery-section"><span className="section-label">Little moments</span><h2>{templateId===15||templateId===20?'Event highlights':'Galeri Kenangan'}</h2>{gallery}<button className="text-link button-link" onClick={() => setShowGallery(!showGallery)}>{showGallery?'Tutup galeri':'Lihat detail galeri'} <ArrowDown size={14}/></button>{showGallery&&<p className="gallery-note">Area ini siap dihubungkan dengan upload foto pada fitur editor.</p>}</section>
+      {[3,9,11,12,14,15,19,20].includes(templateId) && <section className="invite-section host-section"><span className="section-label">With gratitude</span><h2>{templateId===14||templateId===15||templateId===20?'Meet the community':'Keluarga & Penyelenggara'}</h2><div className="host-card"><Users/><div><b>{hostName}</b><small>{hostNote}</small></div></div></section>}
+      <section className="invite-section gallery-section"><span className="section-label">Little moments</span><h2>{templateId===15||templateId===20?'Event highlights':'Galeri Kenangan'}</h2>{gallery}<button className="text-link button-link" onClick={() => setShowGallery(!showGallery)}>{showGallery?'Tutup galeri':'Lihat detail galeri'} <ArrowDown size={14}/></button>{showGallery&&<p className="gallery-note">{data.photoData?'Foto pilihan ditampilkan di galeri.':'Tambahkan foto melalui editor untuk mempersonalisasi galeri.'}</p>}</section>
       <section className="invite-section rsvp-section"><span className="section-label">Kindly respond</span><h2>{templateId===14||templateId===15||templateId===20?'Registrasi Kehadiran':'Konfirmasi Kehadiran'}</h2>{rsvp}</section>
       <footer className="invite-footer"><Heart size={16}/> Made with love · InviteStudio <button onClick={share}><Share2 size={14}/> {copied?'Link disalin':'Bagikan undangan'}</button></footer>
     </div>

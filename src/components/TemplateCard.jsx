@@ -1,13 +1,3 @@
-import { ArrowUpRight, Eye } from 'lucide-react'
+import { ArrowUpRight, Eye, Smartphone } from 'lucide-react'
 import { Link } from 'react-router-dom'
-export default function TemplateCard({ item }) {
-  return <Link className={`template-card mini-${item.id}`} to={`/preview/${item.id}`}>
-    <div className={`card-art theme-${item.slug}`}>
-      <span className="art-kicker">{item.category}</span>
-      <div className="art-center"><span className="art-ornament">✳</span><strong>{item.name}</strong><small>{item.tagline}</small></div>
-      <span className="art-number">{String(item.id).padStart(2,'0')}</span>
-      <span className="art-open"><Eye size={15}/> Preview</span>
-    </div>
-    <div className="card-meta"><div><strong>{item.name}</strong><small>{item.palette}</small></div><ArrowUpRight size={18}/></div>
-  </Link>
-}
+export default function TemplateCard({ item }) { return <article className={`template-card mini-${item.id}`}><Link className="template-mockup" to={`/preview/${item.id}`} aria-label={`Preview ${item.name}`}><div className={`mockup-phone theme-${item.slug}`}><div className="mockup-notch"/><div className="mockup-screen"><span className="mockup-kicker">{item.category.toUpperCase()}</span><span className="mockup-flower">{[3,11,12,13].includes(item.id)?'۞':[6,7,10].includes(item.id)?'✦':'✳'}</span><strong>{item.name}</strong><i>{item.tagline}</i><small>24 JANUARI 2027</small><span className="mockup-open">OPEN INVITATION</span></div></div><span className="mockup-preview"><Eye size={14}/> Preview di HP</span></Link><div className="card-meta"><div><strong>{item.name}</strong><small>{item.palette}</small></div><Link to={`/preview/${item.id}`} aria-label={`Lihat ${item.name}`}><ArrowUpRight size={18}/></Link></div></article> }

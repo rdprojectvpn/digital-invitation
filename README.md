@@ -74,3 +74,14 @@ Catatan: build lokal perlu diverifikasi setelah dependency berhasil diunduh. Ins
 - Save text and color settings as a browser-local draft using `localStorage`.
 
 **Current limitation:** drafts are saved only in the current browser/device. Uploaded photos are preview-only and are not persisted. Public invitation links, cross-device sync, RSVP storage, gallery hosting, and music upload/playback require a backend/storage service and are not included in this stage. GitHub Pages hosts the static application only.
+
+## Stage 4 — Template preview, account flow, dashboard
+- Semua 20 kartu katalog menggunakan mockup undangan di dalam frame ponsel.
+- Preview tiap template dapat dibuka tanpa login dan ditampilkan dalam mockup ponsel.
+- Tombol Get Started, Login, dan Gunakan Template mengarahkan pengguna ke alur akun.
+- Editor dan dashboard dilindungi gerbang login demo.
+- Draft tersimpan lokal pada browser dan ditampilkan di dashboard perangkat yang sama.
+- Editor menambah field countdown, penyelenggara, agenda, dan URL musik.
+
+### Batasan penting Stage 4
+Autentikasi masih berupa prototipe lokal (tidak memverifikasi akun di server). Jangan gunakan kata sandi asli/akun sensitif. Draft, foto, dan RSVP belum tersinkron ke cloud dan belum menjadi undangan publik. Tahap berikutnya perlu backend (misalnya Supabase) untuk autentikasi, database, penyimpanan foto/audio, RSVP, serta URL undangan yang dapat dibagikan.
