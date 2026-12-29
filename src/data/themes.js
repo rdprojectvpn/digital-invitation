@@ -25,8 +25,17 @@ export const variantsOf = key => {
                    : {paper:`hsl(${h} 45% 95%)`,ink:`hsl(${h} 40% 20%)`,accent:`hsl(${h} 45% 42%)`,muted:`hsl(${h} 15% 40%)`} }
   })
 }
+const P = (n, kind, name, paper, ink, accent) => ({ id:1900+n, premium:kind, name, category:'Sinematik', slug:'premium p-'+kind, tagline:name, palette:'Animasi penuh', colors:{paper,ink,accent,muted:ink} })
+export const premium = [
+  P(1,'jawa','Wayang Gunungan','#f4e6c8','#3b2312','#a9762a'),
+  P(2,'bali','Candi Senja Bali','#fdf0dd','#43241a','#b5562f'),
+  P(3,'amplop','Amplop & Polaroid','#f6e4dd','#5c3b36','#a8505c'),
+  P(4,'serial','Serial Cinta','#141414','#f2f2f2','#e5484d'),
+  P(5,'chat','Obrolan Bahagia','#e8f1ea','#1d2b22','#2f8f5b'),
+]
 export function getTemplate(id) {
   const n = Number(id)
+  if (n > 1900) return premium[n - 1901]
   if (n <= 20) return templates.find(t => t.id === n)
   const t = themes[Math.floor(n/100)-1]
   return t && variantsOf(t.key)[n % 100 - 1]

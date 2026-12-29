@@ -3,6 +3,7 @@ import { MapPin, CalendarDays, Clock3, Heart, Music2, Pause, CalendarPlus, Share
 import Portrait, { heroKind } from './Portrait'
 import { sb } from '../lib/supabase'
 import { safeUrl } from '../lib/share'
+import { Opening, Scene, useReveal } from './Premium'
 import Ornaments from './Ornaments'
 import { getTemplate, isWeddingId } from '../data/themes'
 
@@ -75,7 +76,8 @@ export default function InvitationDesign({ templateId, data = {}, previewMode = 
   const [showGallery, setShowGallery] = useState(false)
   const [copied, setCopied] = useState('')
   const [playing, setPlaying] = useState(false)
-  const audio = useRef(null)
+  const audio = useRef(null), root = useRef(null)
+  useReveal(root, opened && getTemplate(templateId)?.premium)
   useEffect(() => { if (invitationId) sb.rpc('get_wishes', { p_id: invitationId }).then(r => r.data && setWishes(r.data)) }, [invitationId])
   const wishKey = `invitestudio-rsvp-${templateId}`
   const [wishes, setWishes] = useState(() => { if (invitationId) return []; try { return JSON.parse(localStorage.getItem(wishKey)) || [] } catch { return [] } })
@@ -130,17 +132,19 @@ export default function InvitationDesign({ templateId, data = {}, previewMode = 
   const intro = <section className="invite-section intro-section"><span className="section-label">{templateId >= 11 && templateId <= 13 ? 'بِسْمِ اللَّهِ' : 'A note from us'}</span><h2>{templateId===14||templateId===15||templateId===20 ? 'Be part of the experience' : templateId===9 ? 'A milestone worth celebrating' : 'Dengan penuh kebahagiaan'}</h2><p>{templateId===14||templateId===15||templateId===20 ? 'Kami mengundang Anda untuk bergabung dalam sebuah acara penuh ide, inspirasi, koneksi, dan pengalaman baru.' : 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan berbagi momen istimewa ini.'}</p></section>
   const agenda = <section className="invite-section agenda-section"><span className="section-label">The schedule</span><h2>{templateId===13 ? 'Rangkaian Iftar' : 'Agenda Acara'}</h2><div className="agenda-list"><p><b>09.00</b> Registrasi & welcome session</p><p><b>10.00</b> Opening ceremony</p><p><b>11.00</b> Main session & activities</p><p><b>13.00</b> Networking & closing</p></div></section>
   const timeline = <section className="invite-section timeline-section"><span className="section-label">The journey</span><h2>Perjalanan & Kenangan</h2><div className="timeline"><p><b>2018</b> Awal perjalanan</p><p><b>2022</b> Momen berharga</p><p><b>2027</b> Babak baru dimulai</p></div></section>
-  return <main className={layoutClass} style={{'--paper': data.paperColor || item.colors?.paper, '--ink': data.inkColor || item.colors?.ink, '--accent': data.accentColor || item.colors?.accent, '--muted': item.colors?.muted}}>
+  const open = () => { setOpened(true); audio.current?.play().catch(()=>{}) }
+  return <main ref={root} className={layoutClass} style={{'--paper': data.paperColor || item.colors?.paper, '--ink': data.inkColor || item.colors?.ink, '--accent': data.accentColor || item.colors?.accent, '--muted': item.colors?.muted}}>
     {item.theme && <Ornaments item={item}/>}
     {opened && item.theme && <div className="gates" aria-hidden="true"><i/><i/></div>}
-    {!opened && <div className="cover-screen"><div className="cover-inner"><span className="cover-brand">INVITESTUDIO · DIGITAL INVITATION</span><div className="cover-flower">{templateId===13?'☾':templateId===15?'✧':'✳'}</div><p>Kepada Yth.</p><h2>{guestName || 'Tamu Undangan'}</h2><span className="cover-line"/><p>{eyebrow}</p><h1>{title}</h1><button className="invite-button" onClick={() => { setOpened(true); audio.current?.play().catch(()=>{}) }}>Buka Undangan <ArrowDown size={15}/></button><small>Mohon maaf apabila ada kesalahan penulisan nama</small></div></div>}
+    {!opened && item.premium && <Opening kind={item.premium} title={title} guest={guestName} onDone={open}/>}
+    {!opened && !item.premium && <div className="cover-screen"><div className="cover-inner"><span className="cover-brand">INVITESTUDIO · DIGITAL INVITATION</span><div className="cover-flower">{templateId===13?'☾':templateId===15?'✧':'✳'}</div><p>Kepada Yth.</p><h2>{guestName || 'Tamu Undangan'}</h2><span className="cover-line"/><p>{eyebrow}</p><h1>{title}</h1><button className="invite-button" onClick={() => { setOpened(true); audio.current?.play().catch(()=>{}) }}>Buka Undangan <ArrowDown size={15}/></button><small>Mohon maaf apabila ada kesalahan penulisan nama</small></div></div>}
     <div className="invite-toolbar"><span>{item.name}</span></div>
     {safeUrl(data.musicUrl) && <><audio ref={audio} loop src={data.musicUrl} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>{opened && <button className="music-fab" onClick={toggleMusic} aria-label={playing?'Jeda musik':'Putar musik'}>{playing?<Pause size={18}/>:<Music2 size={18}/>}</button>}</>}
-    <header className="invite-hero">
+    {item.premium ? (opened && <Scene kind={item.premium} title={title} date={eventDate} photo={data.photoData}/>) : <header className="invite-hero">
       <div className="invite-hero-content"><span className="invite-eyebrow">{item.category} · {eyebrow}</span><div className="hero-symbol">{[3,11,12,13].includes(templateId)?'۞':[6,7,10].includes(templateId)?'✦':'✳'}</div><h1>{title}</h1><p>{eventSubtitle}</p><div className="hero-date">{eventDate}</div></div>
       <HeroArtwork id={templateId} photo={data.photoData} head={head}/>
       <a href="#invite-details" className="scroll-cue"><ArrowDown size={17}/></a>
-    </header>
+    </header>}
     <div id="invite-details">
       {intro}
       {people}
